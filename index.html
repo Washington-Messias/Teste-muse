@@ -1,0 +1,33 @@
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Washington Messias — Página pessoal</title><link rel="stylesheet" href="/style.css"></head><body>
+<nav><div class="logo">Washington<span>.</span></div><div><a href="/" class="ativo">Início</a><a href="/gostos" class="">O que eu gosto</a><a href="/viagens" class="">Viagens</a></div></nav>
+<header class="hero">
+  <img class="foto" src="/img/perfil.jpg" alt="Foto de perfil do Washington">
+  <div>
+    <h1>Olá, eu sou o <span>Washington</span></h1>
+    <p>Estudante de computação, apaixonado por inovações e amante da ciência. Esta é a minha página pessoal — um primeiro teste, criado pelo Muse em Node.js.</p>
+    <button class="btn" id="saiba-mais">Saiba mais</button>
+    <a class="btn ghost" href="#cadastro">Cadastre-se</a>
+    <p id="extra" class="hidden" style="margin-top:18px">Moro em São Paulo e estou construindo este site passo a passo: front-end moderno em JavaScript, back-end em Node.js e publicação na Vercel. Nas outras páginas você encontra coisas que eu gosto e uma lista de viagens dos sonhos. (Conteúdo provisório de teste.)</p>
+  </div>
+</header>
+<section>
+  <h2>Explore</h2>
+  <div class="grid">
+    <div class="card"><img src="https://picsum.photos/seed/gostos/600/400" alt=""><div><span class="tag">Página</span><h3>O que eu gosto</h3><p>Uma seleção aleatória de interesses para testar o layout.</p><p><a href="/gostos" style="color:var(--acc2)">Ver página →</a></p></div></div>
+    <div class="card"><img src="https://picsum.photos/seed/viagem/600/400" alt=""><div><span class="tag">Página</span><h3>Lista de viagens</h3><p>Destinos dos sonhos, também provisórios.</p><p><a href="/viagens" style="color:var(--acc2)">Ver página →</a></p></div></div>
+  </div>
+</section>
+<section>
+  <h2>Cadastre-se</h2>
+  <form id="cadastro">
+    <label for="nome">Nome</label><input id="nome" name="nome" required placeholder="Seu nome">
+    <label for="email">E-mail</label><input id="email" name="email" type="email" required placeholder="voce@email.com">
+    <label for="interesse">Interesse principal</label>
+    <select id="interesse" name="interesse"><option>Tecnologia</option><option>Viagens</option><option>Ciência</option><option>Outro</option></select>
+    <button class="btn" type="submit">Enviar cadastro</button>
+    <p id="resposta"></p>
+  </form>
+</section>
+<footer>Site provisório de teste — criado pelo Muse • Node.js + Vercel</footer>
+<script src="/app.js"></script></body></html>
