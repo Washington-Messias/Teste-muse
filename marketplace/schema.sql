@@ -1,0 +1,61 @@
+-- Schema inicial do marketplace (PostgreSQL)
+CREATE TABLE usuarios (
+  id SERIAL PRIMARY KEY,
+  nome TEXT NOT NULL,
+  email TEXT UNIQUE NOT NULL,
+  senha_hash TEXT NOT NULL,
+  tipo TEXT NOT NULL CHECK (tipo IN ('comprador','loja','admin')),
+  totp_secret TEXT,               -- segredo do 2FA (criptografado na aplicação)
+  totp_ativo BOOLEAN DEFAULT FALSE,
+  criado_em TIMESTAMPTZ DEFAULT now()
+);
+CREATE TABLE lojas (
+  id SERIAL PRIMARY KEY,
+  dono_id INT REFERENCES usuarios(id),
+  nome TEXT NOT NULL,
+  descricao TEXT,
+  documento TEXT,                 -- CNPJ/CPF da loja
+  criado_em TIMESTAMPTZ DEFAULT now()
+);
+CREATE TABLE produtos (
+  id SERIAL PRIMARY KEY,
+  loja_id INT REFERENCES lojas(id),
+  titulo TEXT NOT NULL,
+  descricao TEXT,
+  preco_centavos INT NOT NULL,
+  estoque INT DEFAULT 0,
+  foto_url TEXT,
+  ativo BOOLEAN DEFAULT TRUE,
+  criado_em TIMESTAMPTZ DEFAULT now()
+);
+CREATE TABLE pedidos (
+  id SERIAL PRIMARY KEY,
+  comprador_id INT REFERENCES usuarios(id),
+  status TEXT DEFAULT 'aguardando_pagamento',
+  total_centavos INT NOT NULL,
+  criado_em TIMESTAMPTZ DEFAULT now()
+);
+CREATE TABLE pedido_itens (
+  pedido_id INT REFERENCES pedidos(id),
+  produto_id INT REFERENCES produtos(id),
+  quantidade INT NOT NULL,
+  preco_centavos INT NOT NULL,
+  PRIMARY KEY (pedido_id, produto_id)
+);
+CREATE TABLE pagamentos (
+  id SERIAL PRIMARY KEY,
+  pedido_id INT REFERENCES pedidos(id),
+  provedor TEXT NOT NULL,         -- ex.: mercadopago, stripe
+  provedor_id TEXT,
+  metodo TEXT,                    -- pix, cartao
+  status TEXT DEFAULT 'pendente',
+  valor_centavos INT NOT NULL,
+  criado_em TIMESTAMPTZ DEFAULT now()
+);
+CREATE TABLE agendamentos (
+  id SERIAL PRIMARY KEY,
+  pedido_id INT REFERENCES pedidos(id),
+  tipo TEXT CHECK (tipo IN ('entrega','retirada')),
+  data_hora TIMESTAMPTZ NOT NULL,
+  status TEXT DEFAULT 'agendado'
+);
