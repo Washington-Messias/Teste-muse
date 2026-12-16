@@ -1,0 +1,25 @@
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Marketplace — prévia do projeto</title><link rel="stylesheet" href="/style.css"></head><body>
+<nav><div class="logo">Washington<span>.</span></div><div><a href="/">Início</a><a href="/gostos">O que eu gosto</a><a href="/viagens">Viagens</a><a href="/marketplace" class="ativo">Marketplace</a></div></nav>
+<section>
+<h2>Marketplace — como ficou até agora</h2>
+<p style="color:var(--mut);margin-bottom:24px">Prévia do projeto em construção: regras definidas, banco desenhado. As telas abaixo são ilustrativas.</p>
+<div class="grid">
+  <div class="card"><div><span class="tag">Loja</span><h3>Painel da loja</h3><p>Produtos e quantidades/estoque, marcar enviado ou não, CNPJ verificado e conta de pagamento para receber as vendas.</p><p><strong>Comissão da plataforma: 7%</strong> (ex.: R$ 50 → R$ 3,50) + taxa da transação no valor ao cliente.</p></div></div>
+  <div class="card"><div><span class="tag">Cliente</span><h3>Área do cliente</h3><p>Carrinho só com itens da mesma loja. Compra apenas com login (e-mail e senha).</p><p>Cadastro verificado por <strong>código de 4 dígitos + ID da conta</strong> enviado ao e-mail.</p></div></div>
+  <div class="card"><div><span class="tag">Moderador</span><h3>Painel do moderador</h3><p>Promoções exclusivas da plataforma e supervisão de todos os cadastros.</p><p>Login pelo CNPJ → painel personalizado com CPF e senha → código de verificação no e-mail.</p></div></div>
+  <div class="card"><div><span class="tag">Identidade</span><h3>Regras de cadastro</h3><p>E-mail é o ID único, sem duplicados e sem mistura loja/cliente.</p><p>Usuário: celular + CPF. Loja: CNPJ + celular.</p></div></div>
+</div>
+</section>
+<section>
+<h2>Próximas fases</h2>
+<div class="grid">
+  <div class="card"><div><span class="tag">Fase 1</span><h3>Base + banco de dados</h3><p>PostgreSQL com o schema já desenhado no repositório.</p></div></div>
+  <div class="card"><div><span class="tag">Fase 2</span><h3>Contas e 2FA</h3><p>Cadastro/login de cliente, loja e moderador.</p></div></div>
+  <div class="card"><div><span class="tag">Fase 3</span><h3>Catálogo e carrinho</h3><p>Produtos das lojas e carrinho de loja única.</p></div></div>
+  <div class="card"><div><span class="tag">Fase 4</span><h3>Pedidos e pagamentos</h3><p>Pix/cartão via provedor, repasse e comissão de 7%.</p></div></div>
+  <div class="card"><div><span class="tag">Fase 5</span><h3>Agendamentos e monitoramento</h3><p>Entrega/retirada, status e alertas.</p></div></div>
+</div>
+</section>
+<footer>Prévia provisória — marketplace em construção</footer>
+</body></html>
