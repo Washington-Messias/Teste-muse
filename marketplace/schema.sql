@@ -68,3 +68,26 @@ ALTER TABLE pedidos ADD COLUMN enviado BOOLEAN DEFAULT FALSE;
 ALTER TABLE pagamentos ADD COLUMN taxa_plataforma_centavos INT; -- 7% do produto, para o dono da plataforma
 ALTER TABLE pagamentos ADD COLUMN taxa_transacao_centavos INT;  -- taxa da operação, a definir; entra no valor apresentado ao cliente
 ALTER TABLE pagamentos ADD COLUMN valor_loja_centavos INT;      -- líquido a creditar na conta da loja
+
+-- Cliente: carrinho de uma única loja + verificação de e-mail por código
+ALTER TABLE usuarios ADD COLUMN email_verificado BOOLEAN DEFAULT FALSE;
+CREATE TABLE codigos_verificacao (
+  usuario_id INT REFERENCES usuarios(id),
+  codigo_hash TEXT NOT NULL,      -- código de 4 dígitos guardado com hash
+  expira_em TIMESTAMPTZ NOT NULL,
+  tentativas INT DEFAULT 0,
+  usado BOOLEAN DEFAULT FALSE,
+  criado_em TIMESTAMPTZ DEFAULT now()
+);
+CREATE TABLE carrinhos (
+  id SERIAL PRIMARY KEY,
+  comprador_id INT REFERENCES usuarios(id),
+  loja_id INT REFERENCES lojas(id),  -- carrinho só agrega itens desta loja
+  criado_em TIMESTAMPTZ DEFAULT now()
+);
+CREATE TABLE carrinho_itens (
+  carrinho_id INT REFERENCES carrinhos(id),
+  produto_id INT REFERENCES produtos(id),
+  quantidade INT NOT NULL,
+  PRIMARY KEY (carrinho_id, produto_id)
+);
