@@ -14,3 +14,9 @@ Marketplace de produtos gerais, estilo Mercado Livre/Amazon:
 5. Agendamentos (entrega/retirada), monitoramento e página de status
 
 O site pessoal provisório continua no ar enquanto o marketplace é construído nesta pasta.
+
+## Regras de negócio
+- Painel da loja: produtos, quantidades/estoque e marcação de produto enviado ou não.
+- Loja cadastra CNPJ (com verificação) e conta de pagamento para receber as vendas.
+- Comissão da plataforma: 7% do valor do produto (ex.: R$ 50 → R$ 3,50), mais a taxa da operação de transação (a definir), que entra no valor apresentado ao cliente.
+- Após a compra: cliente paga o total apresentado; a loja recebe o líquido na conta cadastrada; a comissão de 7% é devida à plataforma.

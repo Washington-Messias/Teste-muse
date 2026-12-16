@@ -59,3 +59,12 @@ CREATE TABLE agendamentos (
   data_hora TIMESTAMPTZ NOT NULL,
   status TEXT DEFAULT 'agendado'
 );
+
+-- Regras de negócio (16/12/2026)
+ALTER TABLE lojas ADD COLUMN cnpj TEXT;
+ALTER TABLE lojas ADD COLUMN cnpj_verificado BOOLEAN DEFAULT FALSE;
+ALTER TABLE lojas ADD COLUMN conta_pagamento TEXT;  -- dados para crédito das vendas (via provedor)
+ALTER TABLE pedidos ADD COLUMN enviado BOOLEAN DEFAULT FALSE;
+ALTER TABLE pagamentos ADD COLUMN taxa_plataforma_centavos INT; -- 7% do produto, para o dono da plataforma
+ALTER TABLE pagamentos ADD COLUMN taxa_transacao_centavos INT;  -- taxa da operação, a definir; entra no valor apresentado ao cliente
+ALTER TABLE pagamentos ADD COLUMN valor_loja_centavos INT;      -- líquido a creditar na conta da loja
