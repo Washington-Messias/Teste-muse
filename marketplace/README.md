@@ -31,3 +31,8 @@ O site pessoal provisório continua no ar enquanto o marketplace é construído 
 - E-mail é o ID único: e-mail de loja não pode ser e-mail de cliente e vice-versa; sem e-mails duplicados.
 - ID secundário do usuário: celular, com CPF como complemento.
 - ID secundário da loja: CNPJ, com celular como complemento.
+
+## Login do moderador
+1. Washington insere o CNPJ dele; o sistema identifica e abre o painel de login personalizado.
+2. Painel pede CPF e senha.
+3. Após autenticar, o sistema envia código de verificação ao e-mail dele; só com o código o acesso ao painel de moderador é liberado.
