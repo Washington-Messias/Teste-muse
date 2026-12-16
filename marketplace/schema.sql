@@ -91,3 +91,21 @@ CREATE TABLE carrinho_itens (
   quantidade INT NOT NULL,
   PRIMARY KEY (carrinho_id, produto_id)
 );
+
+-- Moderador, identidade única e promoções da plataforma
+-- usuarios.email já é UNIQUE: um e-mail = uma conta (loja OU cliente, nunca os dois).
+ALTER TABLE usuarios ADD COLUMN celular TEXT UNIQUE;  -- ID secundário do usuário
+ALTER TABLE usuarios ADD COLUMN cpf TEXT UNIQUE;      -- complemento do usuário
+ALTER TABLE lojas ADD COLUMN celular TEXT;            -- complemento da loja (ID secundário = CNPJ)
+ALTER TABLE lojas ADD CONSTRAINT lojas_cnpj_unico UNIQUE (cnpj);
+CREATE TABLE promocoes (
+  id SERIAL PRIMARY KEY,
+  titulo TEXT NOT NULL,
+  descricao TEXT,
+  desconto_percentual NUMERIC(5,2),
+  inicio TIMESTAMPTZ,
+  fim TIMESTAMPTZ,
+  ativa BOOLEAN DEFAULT TRUE,
+  criada_por INT REFERENCES usuarios(id)  -- moderador
+);
+-- tipo 'admin' em usuarios = moderador (acesso exclusivo ao painel de moderação)

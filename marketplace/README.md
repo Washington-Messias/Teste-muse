@@ -25,3 +25,9 @@ O site pessoal provisório continua no ar enquanto o marketplace é construído 
 - Carrinho de compras só agrega itens da mesma loja (trocar de loja esvazia/avisa).
 - Para efetivar a compra: login obrigatório com e-mail e senha.
 - Após o cadastro, o sistema envia ao e-mail um código aleatório de 4 dígitos junto do ID da conta; o usuário insere o código na plataforma para verificar a conta.
+
+## Moderador e identidade
+- Painel exclusivo do moderador: promoções da plataforma e supervisão de todos os cadastros de lojas e usuários.
+- E-mail é o ID único: e-mail de loja não pode ser e-mail de cliente e vice-versa; sem e-mails duplicados.
+- ID secundário do usuário: celular, com CPF como complemento.
+- ID secundário da loja: CNPJ, com celular como complemento.
