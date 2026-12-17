@@ -17,6 +17,21 @@ function cors(req, res) {
   return false;
 }
 async function enviarCodigo(email, codigo) {
+  // Remetente de teste: Brevo (e-mail verificado). Na implementação definitiva,
+  // trocar pelo Resend com domínio próprio verificado.
+  if (process.env.BREVO_API_KEY) {
+    const r = await fetch('https://api.brevo.com/v3/smtp/email', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'api-key': process.env.BREVO_API_KEY },
+      body: JSON.stringify({
+        sender: { name: 'Esquina Digital', email: process.env.EMAIL_REMETENTE_TESTE || 'washingtonmessias67@gmail.com' },
+        to: [{ email }],
+        subject: 'Seu código de verificação — Esquina Digital',
+        textContent: `Seu código de verificação é ${codigo}. Ele vale por 5 minutos.`
+      })
+    });
+    return { modo: r.ok ? 'real' : 'falha' };
+  }
   if (!process.env.RESEND_API_KEY) return { modo: 'demonstracao' };
   const r = await fetch('https://api.resend.com/emails', {
     method: 'POST',
