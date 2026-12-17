@@ -11,7 +11,20 @@ function lerSessao(req) {
   const d = JSON.parse(Buffer.from(corpo, 'base64url').toString());
   return d.exp > Date.now() ? d : null;
 }
+
+function cors(req,res){
+  const origem=req.headers.origin||'';
+  if(/^https:\/\/[a-z0-9-]+\.vercel\.app$/.test(origem)){
+    res.setHeader('Access-Control-Allow-Origin',origem);
+    res.setHeader('Access-Control-Allow-Credentials','true');
+    res.setHeader('Access-Control-Allow-Headers','Content-Type');
+    res.setHeader('Access-Control-Allow-Methods','GET,POST,OPTIONS');
+  }
+  if(req.method==='OPTIONS'){res.status(204).end();return true;}
+  return false;
+}
 module.exports = async (req, res) => {
+  if (cors(req, res)) return;
   const s = lerSessao(req);
   if (!s || s.tipo !== 'admin') return res.status(403).json({ ok: false, mensagem: 'Acesso restrito ao moderador.' });
   const q = String((req.query && req.query.q) || '').trim();

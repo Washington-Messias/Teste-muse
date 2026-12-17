@@ -26,7 +26,20 @@ function lerSessao(req) {
   return dados.exp > Date.now() ? dados : null;
 }
 const soDigitos = v => String(v || '').replace(/\D/g, '');
+
+function cors(req,res){
+  const origem=req.headers.origin||'';
+  if(/^https:\/\/[a-z0-9-]+\.vercel\.app$/.test(origem)){
+    res.setHeader('Access-Control-Allow-Origin',origem);
+    res.setHeader('Access-Control-Allow-Credentials','true');
+    res.setHeader('Access-Control-Allow-Headers','Content-Type');
+    res.setHeader('Access-Control-Allow-Methods','GET,POST,OPTIONS');
+  }
+  if(req.method==='OPTIONS'){res.status(204).end();return true;}
+  return false;
+}
 module.exports = async (req, res) => {
+  if (cors(req, res)) return;
   const acao = (req.query && req.query.acao) || '';
   try {
     if (acao === 'me') {
@@ -43,7 +56,7 @@ module.exports = async (req, res) => {
       return res.status(200).json({ ok: true, usuario: u, loja, resumo });
     }
     if (acao === 'sair') {
-      res.setHeader('Set-Cookie', 'sessao=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0');
+      res.setHeader('Set-Cookie', 'sessao=; Path=/; HttpOnly; Secure; SameSite=None; Max-Age=0');
       return res.status(200).json({ ok: true });
     }
     if (req.method !== 'POST') return res.status(405).json({ ok: false });
@@ -62,7 +75,7 @@ module.exports = async (req, res) => {
       if (!u || !confereSenha(String(senha || ''), u.senha_hash)) {
         return res.status(401).json({ ok: false, mensagem: 'Documento ou senha incorretos.' });
       }
-      res.setHeader('Set-Cookie', `sessao=${sessao(u)}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=${7 * 86400}`);
+      res.setHeader('Set-Cookie', `sessao=${sessao(u)}; Path=/; HttpOnly; Secure; SameSite=None; Max-Age=${7 * 86400}`);
       const destino = u.tipo === 'admin' ? '/admin' : u.tipo === 'loja' ? '/loja' : '/cliente';
       return res.status(200).json({ ok: true, destino, nome: u.nome, tipo: u.tipo });
     }
