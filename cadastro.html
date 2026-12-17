@@ -11,11 +11,7 @@
 <label for="senha">Senha</label><input id="senha" type="password" required minlength="8" placeholder="Pelo menos 8 caracteres">
 <button class="btn" type="submit">Criar conta e receber código</button>
 <p id="resposta"></p></form>
-<form id="form-verificar" style="display:none;margin-top:24px">
-<label for="codigo">Código de verificação (4 dígitos)</label>
-<input id="codigo" required inputmode="numeric" maxlength="4" placeholder="0000">
-<button class="btn" type="submit">Verificar e ativar conta</button>
-<p id="resposta-verificar"></p></form></section>
+</section>
 <footer>Esquina Digital — compre de quem é do seu bairro</footer>
 <script>
 let emailConta='';
@@ -24,8 +20,7 @@ document.getElementById('form-cadastro').addEventListener('submit',async e=>{
  const r=await fetch('/api/cadastro',{method:'POST',headers:{'Content-Type':'application/json'},
   body:JSON.stringify({nome:nome.value,email:email.value,documento:documento.value,celular:celular.value,senha:senha.value,tipo:'cliente'})});
  const j=await r.json();out.textContent=j.mensagem||'Erro.';
- if(j.ok){emailConta=email.value;document.getElementById('form-verificar').style.display='block';
-  if(j.codigo_teste)out.textContent+=' Código de teste: '+j.codigo_teste+' (ID da conta: '+j.conta_id+')';}
+ if(j.ok)location.href='/verificar?email='+encodeURIComponent(email.value);
 });
 document.getElementById('form-verificar').addEventListener('submit',async e=>{
  e.preventDefault();const out=document.getElementById('resposta-verificar');out.textContent='Verificando...';

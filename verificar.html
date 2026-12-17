@@ -1,0 +1,30 @@
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Verificar e-mail — Esquina Digital</title><link rel="stylesheet" href="/style.css"></head><body>
+<header class="topo"><div class="logo"><a href="/" style="color:inherit;text-decoration:none">Esquina<span>Digital</span></a></div></header>
+<section><h2>Confira seu e-mail</h2>
+<p style="color:var(--mut)">Enviamos um código de 4 dígitos para <strong id="email-exibido"></strong>. Ele vale por 5 minutos.</p>
+<form id="form-verificar">
+<label for="codigo">Código de verificação</label>
+<input id="codigo" required inputmode="numeric" maxlength="4" placeholder="0000" style="font-size:1.4rem;letter-spacing:.4rem;text-align:center">
+<button class="btn" type="submit">Confirmar código e criar conta</button>
+<p id="resposta"></p>
+<p style="text-align:center;margin-top:18px">Não chegou? <a href="#" id="reenviar" style="color:var(--acc2)">Reenviar e-mail</a></p>
+</form></section>
+<footer>Esquina Digital — compre de quem é do seu bairro</footer>
+<script>
+const emailConta=new URLSearchParams(location.search).get('email')||'';
+document.getElementById('email-exibido').textContent=emailConta;
+document.getElementById('form-verificar').addEventListener('submit',async e=>{
+ e.preventDefault();const out=document.getElementById('resposta');out.textContent='Confirmando...';
+ const r=await fetch('/api/cadastro?acao=verificar',{method:'POST',headers:{'Content-Type':'application/json'},
+  body:JSON.stringify({email:emailConta,codigo:codigo.value})});
+ const j=await r.json();out.textContent=j.mensagem||'Erro.';
+ if(j.ok)setTimeout(()=>location.href='/login',1400);
+});
+document.getElementById('reenviar').addEventListener('click',async e=>{
+ e.preventDefault();const out=document.getElementById('resposta');out.textContent='Reenviando...';
+ const r=await fetch('/api/cadastro?acao=reenviar',{method:'POST',headers:{'Content-Type':'application/json'},
+  body:JSON.stringify({email:emailConta})});
+ const j=await r.json();out.textContent=j.mensagem||'Erro ao reenviar.';
+});
+</script></body></html>

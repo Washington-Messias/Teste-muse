@@ -1,7 +1,5 @@
-// Cadastro com verificação em duas etapas por e-mail.
-// Remetente de teste: sem RESEND_API_KEY, o envio é simulado (modo demonstração)
-// e o código aparece na resposta apenas para teste. Com a chave e domínio
-// verificado, envia de verdade de nao-responda@<dominio>.
+// Cadastro em duas etapas: dados ficam guardados por 5 minutos como pendentes;
+// a conta só é criada após a confirmação do código enviado por e-mail.
 const { neon } = require('@neondatabase/serverless');
 const crypto = require('crypto');
 const { hashSenha } = require('./auth');
@@ -18,47 +16,57 @@ function cors(req, res) {
   if (req.method === 'OPTIONS') { res.status(204).end(); return true; }
   return false;
 }
-async function enviarCodigo(email, codigo, contaId) {
-  const assunto = 'Seu código de verificação — Esquina Digital';
-  const texto = `Seu código de verificação é ${codigo}. ID da conta: ${contaId}. O código vale por 10 minutos.`;
-  if (!process.env.RESEND_API_KEY) return { modo: 'demonstracao', remetente: REMETENTE };
+async function enviarCodigo(email, codigo) {
+  if (!process.env.RESEND_API_KEY) return { modo: 'demonstracao' };
   const r = await fetch('https://api.resend.com/emails', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${process.env.RESEND_API_KEY}` },
-    body: JSON.stringify({ from: REMETENTE, to: [email], subject: assunto, text: texto })
+    body: JSON.stringify({ from: REMETENTE, to: [email],
+      subject: 'Seu código de verificação — Esquina Digital',
+      text: `Seu código de verificação é ${codigo}. Ele vale por 5 minutos.` })
   });
-  return { modo: r.ok ? 'real' : 'falha', remetente: REMETENTE };
+  return { modo: r.ok ? 'real' : 'falha' };
+}
+async function garantirTabela() {
+  await sql`CREATE TABLE IF NOT EXISTS cadastros_pendentes (
+    email TEXT PRIMARY KEY, nome TEXT, senha_hash TEXT, tipo TEXT,
+    documento TEXT, celular TEXT, codigo_hash TEXT,
+    expira_em TIMESTAMPTZ NOT NULL, criado_em TIMESTAMPTZ DEFAULT now())`;
 }
 module.exports = async (req, res) => {
   if (cors(req, res)) return;
   if (req.method !== 'POST') return res.status(405).json({ ok: false });
   const acao = (req.query && req.query.acao) || 'cadastrar';
   try {
+    await garantirTabela();
+    await sql`DELETE FROM cadastros_pendentes WHERE expira_em < NOW()`;
     if (acao === 'verificar') {
-      const { email, codigo } = req.body || {};
-      const [u] = await sql`SELECT id FROM usuarios WHERE email = ${String(email || '').toLowerCase()}`;
-      if (!u) return res.status(400).json({ ok: false, mensagem: 'Conta não encontrada.' });
-      const hash = crypto.createHash('sha256').update(String(codigo || '')).digest('hex');
-      const [c] = await sql`SELECT usuario_id FROM codigos_verificacao
-        WHERE usuario_id = ${u.id} AND codigo_hash = ${hash} AND usado = FALSE AND expira_em > NOW()
-        ORDER BY criado_em DESC LIMIT 1`;
-      if (!c) return res.status(400).json({ ok: false, mensagem: 'Código inválido ou expirado.' });
-      await sql`UPDATE codigos_verificacao SET usado = TRUE WHERE usuario_id = ${u.id} AND codigo_hash = ${hash}`;
-      await sql`UPDATE usuarios SET email_verificado = TRUE WHERE id = ${u.id}`;
-      return res.status(200).json({ ok: true, mensagem: 'E-mail verificado. Conta ativada!' });
+      const emailNorm = String((req.body || {}).email || '').trim().toLowerCase();
+      const hash = crypto.createHash('sha256').update(String((req.body || {}).codigo || '')).digest('hex');
+      const [p] = await sql`SELECT * FROM cadastros_pendentes
+        WHERE email = ${emailNorm} AND codigo_hash = ${hash} AND expira_em > NOW()`;
+      if (!p) return res.status(400).json({ ok: false, mensagem: 'Código inválido ou expirado. Peça um novo código.' });
+      const [existe] = await sql`SELECT id FROM usuarios WHERE email = ${emailNorm}`;
+      if (existe) return res.status(409).json({ ok: false, mensagem: 'Este e-mail já tem uma conta.' });
+      const [u] = await sql`INSERT INTO usuarios (nome, email, senha_hash, tipo, cpf, celular, email_verificado)
+        VALUES (${p.nome}, ${emailNorm}, ${p.senha_hash}, ${p.tipo},
+                ${p.tipo === 'comprador' ? p.documento : null}, ${p.celular}, TRUE) RETURNING id`;
+      if (p.tipo === 'loja') {
+        await sql`INSERT INTO lojas (dono_id, nome, cnpj) VALUES (${u.id}, ${p.nome}, ${p.documento})`;
+      }
+      await sql`DELETE FROM cadastros_pendentes WHERE email = ${emailNorm}`;
+      return res.status(200).json({ ok: true, conta_id: u.id, mensagem: 'Código confirmado. Conta criada com segurança!' });
     }
     if (acao === 'reenviar') {
       const emailNorm = String((req.body || {}).email || '').trim().toLowerCase();
-      const [u] = await sql`SELECT id, email_verificado FROM usuarios WHERE email = ${emailNorm}`;
-      if (!u) return res.status(400).json({ ok: false, mensagem: 'Conta não encontrada.' });
-      if (u.email_verificado) return res.status(200).json({ ok: true, mensagem: 'E-mail já verificado.' });
+      const [p] = await sql`SELECT email FROM cadastros_pendentes WHERE email = ${emailNorm} AND expira_em > NOW()`;
+      if (!p) return res.status(400).json({ ok: false, mensagem: 'Cadastro expirado. Faça o cadastro novamente.' });
       const codigo = String(crypto.randomInt(1000, 10000));
       const hash = crypto.createHash('sha256').update(codigo).digest('hex');
-      await sql`INSERT INTO codigos_verificacao (usuario_id, codigo_hash, expira_em)
-        VALUES (${u.id}, ${hash}, NOW() + INTERVAL '10 minutes')`;
-      const envio = await enviarCodigo(emailNorm, codigo, u.id);
+      await sql`UPDATE cadastros_pendentes SET codigo_hash = ${hash}, expira_em = NOW() + INTERVAL '5 minutes' WHERE email = ${emailNorm}`;
+      const envio = await enviarCodigo(emailNorm, codigo);
       return res.status(200).json({ ok: envio.modo !== 'falha', envio: envio.modo,
-        mensagem: envio.modo === 'real' ? 'Código enviado para o seu e-mail.'
+        mensagem: envio.modo === 'real' ? 'Novo código enviado para o seu e-mail.'
           : envio.modo === 'demonstracao' ? 'Envio em demonstração.' : 'O serviço de e-mail recusou o envio.' });
     }
     const { nome, email, senha, tipo, documento, celular } = req.body || {};
@@ -66,26 +74,22 @@ module.exports = async (req, res) => {
     if (!nome || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(emailNorm) || String(senha || '').length < 8) {
       return res.status(400).json({ ok: false, mensagem: 'Preencha nome, e-mail válido e senha com pelo menos 8 caracteres.' });
     }
-    const tipoConta = tipo === 'loja' ? 'loja' : 'comprador';
-    const doc = String(documento || '').replace(/\D/g, '');
     const [existe] = await sql`SELECT id FROM usuarios WHERE email = ${emailNorm}`;
     if (existe) return res.status(409).json({ ok: false, mensagem: 'Este e-mail já tem uma conta.' });
-    const [u] = await sql`INSERT INTO usuarios (nome, email, senha_hash, tipo, cpf, celular)
-      VALUES (${String(nome).slice(0, 120)}, ${emailNorm}, ${hashSenha(String(senha))}, ${tipoConta},
-              ${tipoConta === 'comprador' ? doc || null : null}, ${String(celular || '').replace(/\D/g, '') || null})
-      RETURNING id`;
-    if (tipoConta === 'loja') {
-      await sql`INSERT INTO lojas (dono_id, nome, cnpj) VALUES (${u.id}, ${String(nome).slice(0, 120)}, ${doc})`;
-    }
     const codigo = String(crypto.randomInt(1000, 10000));
     const hash = crypto.createHash('sha256').update(codigo).digest('hex');
-    await sql`INSERT INTO codigos_verificacao (usuario_id, codigo_hash, expira_em)
-      VALUES (${u.id}, ${hash}, NOW() + INTERVAL '10 minutes')`;
-    const envio = await enviarCodigo(emailNorm, codigo, u.id);
-    return res.status(200).json({ ok: true, conta_id: u.id, envio: envio.modo, remetente: envio.remetente,
-      ...(envio.modo === 'demonstracao' ? { codigo_teste: codigo } : {}),
-      mensagem: envio.modo === 'demonstracao'
-        ? 'Conta criada. Envio em demonstração: use o código de teste exibido.'
-        : 'Conta criada. Enviamos o código de verificação para o seu e-mail.' });
+    await sql`INSERT INTO cadastros_pendentes (email, nome, senha_hash, tipo, documento, celular, codigo_hash, expira_em)
+      VALUES (${emailNorm}, ${String(nome).slice(0, 120)}, ${hashSenha(String(senha))},
+              ${tipo === 'loja' ? 'loja' : 'comprador'},
+              ${String(documento || '').replace(/\D/g, '') || null},
+              ${String(celular || '').replace(/\D/g, '') || null}, ${hash}, NOW() + INTERVAL '5 minutes')
+      ON CONFLICT (email) DO UPDATE SET nome = EXCLUDED.nome, senha_hash = EXCLUDED.senha_hash,
+        tipo = EXCLUDED.tipo, documento = EXCLUDED.documento, celular = EXCLUDED.celular,
+        codigo_hash = EXCLUDED.codigo_hash, expira_em = EXCLUDED.expira_em`;
+    const envio = await enviarCodigo(emailNorm, codigo);
+    return res.status(200).json({ ok: envio.modo !== 'falha', envio: envio.modo,
+      mensagem: envio.modo === 'real' ? 'Enviamos o código para o seu e-mail.'
+        : envio.modo === 'demonstracao' ? 'Envio em demonstração.'
+        : 'Não conseguimos enviar o e-mail agora. Tente reenviar.' });
   } catch (e) { console.error(e); return res.status(500).json({ ok: false, mensagem: 'Erro interno. Tente novamente.' }); }
 };
