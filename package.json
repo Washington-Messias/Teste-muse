@@ -1,8 +1,15 @@
 {
   "name": "teste-muse",
   "version": "0.1.0",
-  "description": "Site pessoal provisório do Washington, criado pelo Muse (Node.js + Vercel)",
+  "description": "Site pessoal provis\u00f3rio do Washington, criado pelo Muse (Node.js + Vercel)",
   "main": "server.js",
-  "scripts": { "start": "node server.js" },
-  "engines": { "node": ">=18" }
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "@neondatabase/serverless": "^1.0.0"
+  }
 }
