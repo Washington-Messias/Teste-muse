@@ -47,6 +47,20 @@ module.exports = async (req, res) => {
       await sql`UPDATE usuarios SET email_verificado = TRUE WHERE id = ${u.id}`;
       return res.status(200).json({ ok: true, mensagem: 'E-mail verificado. Conta ativada!' });
     }
+    if (acao === 'reenviar') {
+      const emailNorm = String((req.body || {}).email || '').trim().toLowerCase();
+      const [u] = await sql`SELECT id, email_verificado FROM usuarios WHERE email = ${emailNorm}`;
+      if (!u) return res.status(400).json({ ok: false, mensagem: 'Conta não encontrada.' });
+      if (u.email_verificado) return res.status(200).json({ ok: true, mensagem: 'E-mail já verificado.' });
+      const codigo = String(crypto.randomInt(1000, 10000));
+      const hash = crypto.createHash('sha256').update(codigo).digest('hex');
+      await sql`INSERT INTO codigos_verificacao (usuario_id, codigo_hash, expira_em)
+        VALUES (${u.id}, ${hash}, NOW() + INTERVAL '10 minutes')`;
+      const envio = await enviarCodigo(emailNorm, codigo, u.id);
+      return res.status(200).json({ ok: envio.modo !== 'falha', envio: envio.modo,
+        mensagem: envio.modo === 'real' ? 'Código enviado para o seu e-mail.'
+          : envio.modo === 'demonstracao' ? 'Envio em demonstração.' : 'O serviço de e-mail recusou o envio.' });
+    }
     const { nome, email, senha, tipo, documento, celular } = req.body || {};
     const emailNorm = String(email || '').trim().toLowerCase();
     if (!nome || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(emailNorm) || String(senha || '').length < 8) {
