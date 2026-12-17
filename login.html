@@ -9,12 +9,8 @@
   </div>
 </header>
 <section>
-  <h2>Entrar</h2>
-  <div class="abas">
-    <button id="aba-cliente" class="aba ativa">Cliente (CPF)</button>
-    <button id="aba-loja" class="aba">Loja (CNPJ)</button>
-    <button id="aba-admin" class="aba">Moderador</button>
-  </div>
+  <h2 id="titulo">Entrar</h2>
+
   <form id="form-login">
     <label id="rotulo-doc" for="documento">CPF</label>
     <input id="documento" required inputmode="numeric" placeholder="000.000.000-00">
@@ -24,6 +20,12 @@
     <p id="resposta"></p>
     <p style="color:var(--mut);margin-top:10px">Ainda não tem conta? <a href="#" id="criar" style="color:var(--acc2)">Criar conta</a></p>
   </form>
+  <p style="text-align:center;margin-top:28px;font-size:.85rem">
+    <a href="#" id="link-empresa" style="color:var(--mut)">Entrar como empresa</a>
+    <span style="color:var(--mut)"> · </span>
+    <a href="#" id="link-admin" style="color:var(--mut)">Moderador</a>
+    <span id="voltar-cliente" style="display:none;color:var(--mut)"> · <a href="#" id="link-cliente" style="color:var(--mut)">Entrar como cliente</a></span>
+  </p>
 </section>
 <footer>Esquina Digital — compre de quem é do seu bairro</footer>
 <script src="/app.js"></script>
@@ -31,15 +33,14 @@
 let tipo=['loja','admin'].includes(new URLSearchParams(location.search).get('tipo'))?new URLSearchParams(location.search).get('tipo'):'cliente';
 const rotulo=document.getElementById('rotulo-doc'),doc=document.getElementById('documento');
 function aplicar(){
-  document.getElementById('aba-cliente').classList.toggle('ativa',tipo==='cliente');
-  document.getElementById('aba-loja').classList.toggle('ativa',tipo==='loja');
-  document.getElementById('aba-admin').classList.toggle('ativa',tipo==='admin');
-  rotulo.textContent=tipo==='cliente'?'E-mail ou CPF':tipo==='admin'?'CNPJ do moderador':'CNPJ';
+  document.getElementById('titulo').textContent=tipo==='cliente'?'Entrar':tipo==='admin'?'Área do moderador':'Entrar como empresa';
+  document.getElementById('voltar-cliente').style.display=tipo==='cliente'?'none':'inline';
+  rotulo.textContent=tipo==='cliente'?'E-mail ou CPF':tipo==='admin'?'CNPJ do moderador':'CNPJ da empresa';
   doc.placeholder=tipo==='cliente'?'voce@email.com':'00.000.000/0000-00';
 }
-document.getElementById('aba-cliente').onclick=()=>{tipo='cliente';aplicar();};
-document.getElementById('aba-loja').onclick=()=>{tipo='loja';aplicar();};
-  document.getElementById('aba-admin').onclick=()=>{tipo='admin';aplicar();};
+document.getElementById('link-empresa').onclick=e=>{e.preventDefault();tipo='loja';aplicar();};
+document.getElementById('link-admin').onclick=e=>{e.preventDefault();tipo='admin';aplicar();};
+document.getElementById('link-cliente').onclick=e=>{e.preventDefault();tipo='cliente';aplicar();};
 aplicar();
 document.getElementById('form-login').addEventListener('submit',async e=>{
   e.preventDefault();
