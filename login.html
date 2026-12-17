@@ -38,8 +38,6 @@ function aplicar(){
   rotulo.textContent=tipo==='cliente'?'E-mail ou CPF':tipo==='admin'?'CNPJ do moderador':'CNPJ da empresa';
   doc.placeholder=tipo==='cliente'?'voce@email.com':'00.000.000/0000-00';
 }
-document.getElementById('link-empresa').onclick=e=>{e.preventDefault();tipo='loja';aplicar();};
-document.getElementById('link-admin').onclick=e=>{e.preventDefault();tipo='admin';aplicar();};
 document.getElementById('link-cliente').onclick=e=>{e.preventDefault();tipo='cliente';aplicar();};
 aplicar();
 document.getElementById('form-login').addEventListener('submit',async e=>{
