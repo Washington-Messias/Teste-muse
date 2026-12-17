@@ -13,6 +13,7 @@
   <div class="abas">
     <button id="aba-cliente" class="aba ativa">Cliente (CPF)</button>
     <button id="aba-loja" class="aba">Loja (CNPJ)</button>
+    <button id="aba-admin" class="aba">Moderador</button>
   </div>
   <form id="form-login">
     <label id="rotulo-doc" for="documento">CPF</label>
@@ -27,16 +28,18 @@
 <footer>Esquina Digital — compre de quem é do seu bairro</footer>
 <script src="/app.js"></script>
 <script>
-let tipo=new URLSearchParams(location.search).get('tipo')==='loja'?'loja':'cliente';
+let tipo=['loja','admin'].includes(new URLSearchParams(location.search).get('tipo'))?new URLSearchParams(location.search).get('tipo'):'cliente';
 const rotulo=document.getElementById('rotulo-doc'),doc=document.getElementById('documento');
 function aplicar(){
   document.getElementById('aba-cliente').classList.toggle('ativa',tipo==='cliente');
   document.getElementById('aba-loja').classList.toggle('ativa',tipo==='loja');
-  rotulo.textContent=tipo==='cliente'?'E-mail ou CPF':'CNPJ';
+  document.getElementById('aba-admin').classList.toggle('ativa',tipo==='admin');
+  rotulo.textContent=tipo==='cliente'?'E-mail ou CPF':tipo==='admin'?'CNPJ do moderador':'CNPJ';
   doc.placeholder=tipo==='cliente'?'voce@email.com':'00.000.000/0000-00';
 }
 document.getElementById('aba-cliente').onclick=()=>{tipo='cliente';aplicar();};
 document.getElementById('aba-loja').onclick=()=>{tipo='loja';aplicar();};
+  document.getElementById('aba-admin').onclick=()=>{tipo='admin';aplicar();};
 aplicar();
 document.getElementById('form-login').addEventListener('submit',async e=>{
   e.preventDefault();
