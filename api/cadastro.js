@@ -39,11 +39,11 @@ module.exports = async (req, res) => {
       const [u] = await sql`SELECT id FROM usuarios WHERE email = ${String(email || '').toLowerCase()}`;
       if (!u) return res.status(400).json({ ok: false, mensagem: 'Conta não encontrada.' });
       const hash = crypto.createHash('sha256').update(String(codigo || '')).digest('hex');
-      const [c] = await sql`SELECT id FROM codigos_verificacao
+      const [c] = await sql`SELECT usuario_id FROM codigos_verificacao
         WHERE usuario_id = ${u.id} AND codigo_hash = ${hash} AND usado = FALSE AND expira_em > NOW()
-        ORDER BY id DESC LIMIT 1`;
+        ORDER BY criado_em DESC LIMIT 1`;
       if (!c) return res.status(400).json({ ok: false, mensagem: 'Código inválido ou expirado.' });
-      await sql`UPDATE codigos_verificacao SET usado = TRUE WHERE id = ${c.id}`;
+      await sql`UPDATE codigos_verificacao SET usado = TRUE WHERE usuario_id = ${u.id} AND codigo_hash = ${hash}`;
       await sql`UPDATE usuarios SET email_verificado = TRUE WHERE id = ${u.id}`;
       return res.status(200).json({ ok: true, mensagem: 'E-mail verificado. Conta ativada!' });
     }
