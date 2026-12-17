@@ -32,14 +32,18 @@ const rotulo=document.getElementById('rotulo-doc'),doc=document.getElementById('
 function aplicar(){
   document.getElementById('aba-cliente').classList.toggle('ativa',tipo==='cliente');
   document.getElementById('aba-loja').classList.toggle('ativa',tipo==='loja');
-  rotulo.textContent=tipo==='cliente'?'CPF':'CNPJ';
-  doc.placeholder=tipo==='cliente'?'000.000.000-00':'00.000.000/0000-00';
+  rotulo.textContent=tipo==='cliente'?'E-mail ou CPF':'CNPJ';
+  doc.placeholder=tipo==='cliente'?'voce@email.com':'00.000.000/0000-00';
 }
 document.getElementById('aba-cliente').onclick=()=>{tipo='cliente';aplicar();};
 document.getElementById('aba-loja').onclick=()=>{tipo='loja';aplicar();};
 aplicar();
-document.getElementById('form-login').addEventListener('submit',e=>{
+document.getElementById('form-login').addEventListener('submit',async e=>{
   e.preventDefault();
-  document.getElementById('resposta').textContent='Login em breve — estamos preparando sua conta.';
+  const out=document.getElementById('resposta'); out.textContent='Entrando...';
+  const r=await fetch('/api/auth?acao=login',{method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({tipo,documento:doc.value,senha:document.getElementById('senha').value})});
+  const j=await r.json();
+  if(j.ok){location.href=j.destino;}else{out.textContent=j.mensagem||'Não foi possível entrar.';}
 });
 </script></body></html>
