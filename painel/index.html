@@ -1,0 +1,36 @@
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Painel — Esquina Digital</title><link rel="stylesheet" href="/style.css"></head><body>
+<header class="topo"><div class="logo"><a href="/" style="color:inherit;text-decoration:none">Esquina<span>Digital</span></a></div>
+<span class="topo-link">Painel</span></header>
+<section><h2 id="titulo">Entrar como empresa</h2>
+<form id="form-login">
+<label id="rotulo-doc" for="documento">CNPJ da empresa</label>
+<input id="documento" required inputmode="numeric" placeholder="00.000.000/0000-00">
+<label for="senha">Senha</label>
+<input id="senha" type="password" required placeholder="Sua senha">
+<button class="btn" type="submit">Entrar no painel</button>
+<p id="resposta"></p>
+<p style="text-align:center;margin-top:24px;font-size:.85rem">
+<a href="#" id="link-admin" style="color:var(--mut)">Sou o moderador</a>
+<span id="voltar" style="display:none;color:var(--mut)"> · <a href="#" id="link-empresa" style="color:var(--mut)">Entrar como empresa</a></span></p>
+</form></section>
+<footer>Esquina Digital — painel de lojistas e moderação</footer>
+<script>
+let tipo='loja';
+const rotulo=document.getElementById('rotulo-doc');
+function aplicar(){
+ document.getElementById('titulo').textContent=tipo==='admin'?'Área do moderador':'Entrar como empresa';
+ rotulo.textContent=tipo==='admin'?'CNPJ do moderador':'CNPJ da empresa';
+ document.getElementById('voltar').style.display=tipo==='admin'?'inline':'none';
+}
+document.getElementById('link-admin').onclick=e=>{e.preventDefault();tipo='admin';aplicar();};
+document.getElementById('link-empresa').onclick=e=>{e.preventDefault();tipo='loja';aplicar();};
+document.getElementById('form-login').addEventListener('submit',async e=>{
+ e.preventDefault();const out=document.getElementById('resposta');out.textContent='Entrando...';
+ const r=await fetch('/api/auth?acao=login',{method:'POST',headers:{'Content-Type':'application/json'},
+  body:JSON.stringify({tipo,documento:document.getElementById('documento').value,senha:document.getElementById('senha').value})});
+ const j=await r.json();
+ if(j.ok){location.href=j.tipo==='admin'?'/painel/admin':'/painel/loja';}
+ else out.textContent=j.mensagem||'Não foi possível entrar.';
+});
+</script></body></html>

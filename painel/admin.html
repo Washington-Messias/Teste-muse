@@ -1,0 +1,32 @@
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Controle da plataforma — Esquina Digital</title><link rel="stylesheet" href="/style.css"></head><body>
+<header class="topo"><div class="logo"><a href="/" style="color:inherit;text-decoration:none">Esquina<span>Digital</span></a></div>
+<a class="topo-link" href="#" id="sair">Sair</a></header>
+<section><h2 id="ola">Controle da plataforma</h2>
+<div class="grid" id="resumo"></div>
+<div class="grid" style="margin-top:18px">
+<div class="card"><div><span class="tag">Moderador</span><h3>Cadastros</h3><p>Lojas e usuários da plataforma.</p></div></div>
+<div class="card"><div><span class="tag">Moderador</span><h3>Promoções</h3><p>Campanhas exclusivas da plataforma.</p></div></div>
+</div></section>
+<section><h2>Buscar usuário ou loja</h2>
+<form id="form-busca" style="max-width:640px">
+<label for="q">E-mail, CPF, celular, CNPJ ou nome</label>
+<input id="q" required placeholder="Digite a chave de identificação">
+<button class="btn" type="submit">Buscar</button>
+<div id="resultados" style="margin-top:16px"></div>
+</form></section>
+<footer>Esquina Digital — compre de quem é do seu bairro</footer>
+<script src="/painel.js"></script>
+<script>
+document.getElementById('form-busca').addEventListener('submit',async e=>{
+ e.preventDefault();const box=document.getElementById('resultados');box.textContent='Buscando...';
+ const r=await fetch('/api/admin?q='+encodeURIComponent(document.getElementById('q').value));
+ const j=await r.json();
+ if(!j.ok){box.textContent=j.mensagem||'Erro na busca.';return;}
+ box.innerHTML=j.resultados.length?j.resultados.map(u=>
+  `<div class="card" style="margin-bottom:10px"><div><span class="tag">${u.tipo}</span><h3>${u.nome}</h3>
+   <p>${u.email}${u.loja_nome?' • Loja: '+u.loja_nome:''}${u.cnpj?' • CNPJ '+u.cnpj:''}</p>
+   <p>E-mail ${u.email_verificado?'verificado ✓':'não verificado'}</p></div></div>`).join('')
+  :'<p style="color:var(--mut)">Nenhum cadastro encontrado.</p>';
+});
+</script></body></html>
