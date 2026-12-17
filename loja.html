@@ -8,5 +8,22 @@
 <div class="card"><div><span class="tag">Loja</span><h3>Pedidos recebidos</h3><p>Veja pedidos e marque o que foi enviado.</p></div></div>
 <div class="card"><div><span class="tag">Loja</span><h3>Dados da loja</h3><p id="dados">Carregando...</p></div></div>
 </div></section>
+<section><h2>Conta para receber</h2>
+<form id="form-recebimento">
+<label for="banco">Banco</label><input id="banco" required placeholder="Nome ou código do banco">
+<label for="agencia">Agência</label><input id="agencia" required inputmode="numeric" placeholder="0000">
+<label for="conta">Conta</label><input id="conta" required inputmode="numeric" placeholder="00000-0">
+<label for="pix">Chave Pix (opcional)</label><input id="pix" placeholder="E-mail, celular ou chave aleatória">
+<button class="btn" type="submit">Vincular conta</button>
+<p id="resposta"></p>
+<p style="color:var(--mut)">Seus dados bancários completos ficam protegidos com o provedor de pagamento; aqui guardamos só uma referência mascarada.</p>
+</form></section>
 <footer>Esquina Digital — compre de quem é do seu bairro</footer>
-<script src="/painel.js"></script></body></html>
+<script src="/painel.js"></script>
+<script>
+document.getElementById('form-recebimento').addEventListener('submit',async e=>{
+ e.preventDefault();const out=document.getElementById('resposta');out.textContent='Vinculando...';
+ const r=await fetch('/api/conta',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({tipo:'recebimento',banco:banco.value,agencia:agencia.value,conta:conta.value,chave_pix:pix.value})});
+ const j=await r.json();out.textContent=j.mensagem||'Pronto.';if(j.ok)e.target.reset();
+});
+</script></body></html>

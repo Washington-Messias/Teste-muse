@@ -8,5 +8,21 @@
 <div class="card"><div><span class="tag">Cliente</span><h3>Meu carrinho</h3><p>Itens das lojas do bairro que você separou.</p></div></div>
 <div class="card"><div><span class="tag">Cliente</span><h3>Meus dados</h3><p id="dados">Carregando...</p></div></div>
 </div></section>
+<section><h2>Meus cartões</h2>
+<form id="form-cartao">
+<label for="bandeira">Bandeira</label>
+<select id="bandeira"><option>Visa</option><option>Mastercard</option><option>Elo</option><option>Hipercard</option><option>Outra</option></select>
+<label for="ultimos">Últimos 4 dígitos</label><input id="ultimos" required inputmode="numeric" maxlength="4" placeholder="0000">
+<button class="btn" type="submit">Vincular cartão</button>
+<p id="resposta"></p>
+<p style="color:var(--mut)">Por segurança, o número completo do cartão nunca é digitado nem guardado aqui; o cadastro seguro é feito pelo provedor de pagamento.</p>
+</form></section>
 <footer>Esquina Digital — compre de quem é do seu bairro</footer>
-<script src="/painel.js"></script></body></html>
+<script src="/painel.js"></script>
+<script>
+document.getElementById('form-cartao').addEventListener('submit',async e=>{
+ e.preventDefault();const out=document.getElementById('resposta');out.textContent='Vinculando...';
+ const r=await fetch('/api/conta',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({tipo:'cartao',bandeira:bandeira.value,ultimos_digitos:ultimos.value})});
+ const j=await r.json();out.textContent=j.mensagem||'Pronto.';if(j.ok)e.target.reset();
+});
+</script></body></html>
