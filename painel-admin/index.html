@@ -1,0 +1,47 @@
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Controle da Plataforma — Esquina Digital</title><link rel="stylesheet" href="/style.css"></head><body>
+<header class="topo"><div class="logo">Esquina<span>Digital</span></div><span class="topo-link">Controle da Plataforma</span></header>
+<section id="login"><h2>Área do moderador</h2>
+<form id="form-login"><label for="documento">CNPJ do moderador</label>
+<input id="documento" required inputmode="numeric" placeholder="00.000.000/0000-00">
+<label for="senha">Senha</label><input id="senha" type="password" required placeholder="Sua senha">
+<button class="btn" type="submit">Entrar</button><p id="resposta"></p></form></section>
+<section id="painel" style="display:none"><h2 id="ola">Controle da plataforma</h2>
+<div class="grid" id="resumo"></div>
+<h2 style="margin-top:32px">Buscar usuário ou loja</h2>
+<form id="form-busca" style="max-width:640px">
+<label for="q">E-mail, CPF, celular, CNPJ ou nome</label>
+<input id="q" required placeholder="Digite a chave de identificação">
+<button class="btn" type="submit">Buscar</button><div id="resultados" style="margin-top:16px"></div></form>
+<p style="margin-top:24px"><a href="#" id="sair" style="color:var(--mut)">Sair</a></p></section>
+<footer>Esquina Digital — controle da plataforma</footer>
+<script src="/app.js"></script><script>
+async function mostrar(){
+ const j=await sessao();
+ if(j.ok&&j.usuario.tipo==='admin'){
+  document.getElementById('login').style.display='none';
+  document.getElementById('painel').style.display='block';
+  document.getElementById('ola').textContent='Olá, '+j.usuario.nome;
+  if(j.resumo)document.getElementById('resumo').innerHTML=Object.entries({Usuários:j.resumo.usuarios,Lojas:j.resumo.lojas,Produtos:j.resumo.produtos,Pedidos:j.resumo.pedidos})
+   .map(([k,v])=>`<div class="card"><div><span class="tag">${k}</span><h3 style="font-size:2rem">${v}</h3></div></div>`).join('');
+ }
+}
+document.getElementById('form-login').addEventListener('submit',async e=>{
+ e.preventDefault();const out=document.getElementById('resposta');out.textContent='Entrando...';
+ const j=await entrar('admin',documento.value,senha.value);
+ if(j.ok)mostrar();else out.textContent=j.mensagem||'Não foi possível entrar.';
+});
+document.getElementById('form-busca').addEventListener('submit',async e=>{
+ e.preventDefault();const box=document.getElementById('resultados');box.textContent='Buscando...';
+ const r=await api('/api/admin?q='+encodeURIComponent(document.getElementById('q').value));
+ const j=await r.json();
+ if(!j.ok){box.textContent=j.mensagem||'Erro na busca.';return;}
+ box.innerHTML=j.resultados.length?j.resultados.map(u=>
+  `<div class="card" style="margin-bottom:10px"><div><span class="tag">${u.tipo}</span><h3>${u.nome}</h3>
+   <p>${u.email}${u.loja_nome?' • Loja: '+u.loja_nome:''}${u.cnpj?' • CNPJ '+u.cnpj:''}</p>
+   <p>E-mail ${u.email_verificado?'verificado ✓':'não verificado'}</p></div></div>`).join('')
+  :'<p style="color:var(--mut)">Nenhum cadastro encontrado.</p>';
+});
+document.getElementById('sair').onclick=e=>{e.preventDefault();sair();};
+mostrar();
+</script></body></html>

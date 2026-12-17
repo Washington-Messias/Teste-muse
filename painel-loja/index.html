@@ -1,0 +1,48 @@
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Painel do Lojista — Esquina Digital</title><link rel="stylesheet" href="/style.css"></head><body>
+<header class="topo"><div class="logo">Esquina<span>Digital</span></div><span class="topo-link">Painel do Lojista</span></header>
+<section id="login"><h2>Entrar como empresa</h2>
+<form id="form-login"><label for="documento">CNPJ da empresa</label>
+<input id="documento" required inputmode="numeric" placeholder="00.000.000/0000-00">
+<label for="senha">Senha</label><input id="senha" type="password" required placeholder="Sua senha">
+<button class="btn" type="submit">Entrar no painel</button><p id="resposta"></p></form></section>
+<section id="painel" style="display:none"><h2 id="ola">Painel da loja</h2>
+<div class="grid">
+<div class="card"><div><span class="tag">Loja</span><h3>Meus produtos</h3><p>Adicione produtos e controle quantidades.</p></div></div>
+<div class="card"><div><span class="tag">Loja</span><h3>Pedidos recebidos</h3><p>Veja pedidos e marque o que foi enviado.</p></div></div>
+<div class="card"><div><span class="tag">Loja</span><h3>Dados da loja</h3><p id="dados">Carregando...</p></div></div>
+</div>
+<h2 style="margin-top:32px">Conta para receber</h2>
+<form id="form-recebimento">
+<label for="banco">Banco</label><input id="banco" required placeholder="Nome ou código do banco">
+<label for="agencia">Agência</label><input id="agencia" required inputmode="numeric" placeholder="0000">
+<label for="conta">Conta</label><input id="conta" required inputmode="numeric" placeholder="00000-0">
+<label for="pix">Chave Pix (opcional)</label><input id="pix" placeholder="E-mail, celular ou chave aleatória">
+<button class="btn" type="submit">Vincular conta</button><p id="resposta-conta"></p>
+<p style="color:var(--mut)">Seus dados bancários completos ficam protegidos com o provedor de pagamento; aqui guardamos só uma referência mascarada.</p>
+</form>
+<p style="margin-top:24px"><a href="#" id="sair" style="color:var(--mut)">Sair</a></p></section>
+<footer>Esquina Digital — painel do lojista</footer>
+<script src="/app.js"></script><script>
+async function mostrar(){
+ const j=await sessao();
+ if(j.ok&&j.usuario.tipo==='loja'){
+  document.getElementById('login').style.display='none';
+  document.getElementById('painel').style.display='block';
+  document.getElementById('ola').textContent='Olá, '+j.usuario.nome;
+  document.getElementById('dados').textContent=j.loja?('Loja: '+j.loja.nome+' • CNPJ '+(j.loja.cnpj_verificado?'verificado ✓':'em verificação')):'';
+ }
+}
+document.getElementById('form-login').addEventListener('submit',async e=>{
+ e.preventDefault();const out=document.getElementById('resposta');out.textContent='Entrando...';
+ const j=await entrar('loja',documento.value,senha.value);
+ if(j.ok)mostrar();else out.textContent=j.mensagem||'Não foi possível entrar.';
+});
+document.getElementById('form-recebimento').addEventListener('submit',async e=>{
+ e.preventDefault();const out=document.getElementById('resposta-conta');out.textContent='Vinculando...';
+ const r=await api('/api/conta',{method:'POST',body:JSON.stringify({tipo:'recebimento',banco:banco.value,agencia:agencia.value,conta:conta.value,chave_pix:pix.value})});
+ const j=await r.json();out.textContent=j.mensagem||'Pronto.';if(j.ok)e.target.reset();
+});
+document.getElementById('sair').onclick=e=>{e.preventDefault();sair();};
+mostrar();
+</script></body></html>
